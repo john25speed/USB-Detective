@@ -5,6 +5,8 @@
 Слышите звук отключения USB, но всё вроде работает? Оставьте USB Detective в трее. Когда звук повторится, посмотрите, какое устройство исчезло и через сколько секунд вернулось.
 Локальный монитор для Windows 10/11. Запустите USB-Detective.exe. Один клик по лупе в трее открывает окно, правый — меню. Крестик, сворачивание и «В трей» оставляют монитор работать. Второй запуск открывает журнал уже работающего экземпляра. Выход через меню трея.
 
+При запуске выбирается язык интерфейса Windows. Для русского используется русский, для остальных языков — английский. Для ручного выбора завершите приложение через трей и запустите с --en или --ru.
+
 ## Проверка обрыва
 
 1. Посмотрите, какие устройства видны на вкладке «Устройства». Номера хабов и портов назначает Windows, они не подписаны на корпусе. Устройство с несколькими функциями, например Bluetooth и Wi-Fi на одном адаптере, показано одной строкой.
@@ -29,16 +31,17 @@
 
 ## English guide
 
-Hearing the Windows disconnect chime with no obvious cause? USB Detective logs USB arrivals and removals locally. It can help narrow down which device to test. The interface is currently in Russian.
+Hearing the Windows disconnect chime with no obvious cause? USB Detective logs USB arrivals and removals locally. It can help narrow down which device to test. The app uses the Windows display language at launch. Russian is used for Russian Windows, English for all other languages. To override, exit the running instance and launch with --en or --ru.
 
 1. [Download the portable EXE](https://github.com/john25speed/USB-Detective/releases/latest/download/USB-Detective.exe) or use the [installer](https://github.com/john25speed/USB-Detective/releases/latest) on Windows 10/11 x64 with .NET Framework 4.8. Both builds are unsigned. SHA256SUMS.txt is included with the release.
 2. Run the app before the next chime. Close the window to keep monitoring. Click the magnifying glass in the system tray to reopen it.
-3. Check **Журнал USB** (USB log) at the time of the sound. Look for a removal followed by a return. **Устройства** lists current devices. **События Windows** shows selected Windows events separately.
+3. Check **USB log** at the time of the sound. Look for a removal followed by a return. **Devices** lists current devices. **Windows events** shows selected Windows events separately.
 4. If several devices disappear together, check their shared hub or cable. Change one thing at a time. Never unplug active storage. A matching timestamp is a clue, not proof. Brief resets can be missed. A blank log does not rule out a USB problem.
-5. Right-click the tray icon for **Выход** (Exit) or **Запуск при входе в Windows** (start at sign-in, off by default). Turn off startup before moving or uninstalling the app.
+5. Right-click the tray icon for **Exit** or **Start at sign-in** (off by default). Turn off startup before moving or uninstalling the app.
 
 Logs stay in %LOCALAPPDATA%\Soschen\USB Detective\events.tsv. Review device names before sharing. No telemetry. The optional support link opens Boosty in your browser when clicked.
 
 ## Поддержать разработку
 
 [☕ Купите мне кофе / Buy me a coffee](https://boosty.to/js25/donate) · MIT
+

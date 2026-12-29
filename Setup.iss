@@ -1,14 +1,14 @@
 [Setup]
 AppId=SoschenUsbDetective
 AppName=USB Detective
-AppVersion=0.1.1
+AppVersion=0.1.2
 AppPublisher=john25speed
 DefaultDirName={localappdata}\Programs\USB-Detective
 PrivilegesRequired=lowest
 SetupIconFile=ok.ico
 UninstallDisplayIcon={app}\USB-Detective.exe
 OutputDir=build
-OutputBaseFilename=USB-Detective-Setup-0.1.1
+OutputBaseFilename=USB-Detective-Setup-0.1.2
 WizardStyle=modern
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

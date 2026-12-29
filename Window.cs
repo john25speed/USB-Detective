@@ -10,7 +10,7 @@ using Microsoft.Win32;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.Reflection;
-[assembly:AssemblyVersion("0.1.1.0")]
+[assembly:AssemblyVersion("0.1.2.0")]
 [assembly:AssemblyProduct("USB Detective")]
 namespace Soschen{
 class MainWindow:Form{
@@ -44,10 +44,10 @@ class MainWindow:Form{
   L("USB Detective",24,12,270,42,29,Color.White,true).BackColor=dark;
   status=L("",26,54,500,24,14,mint,true);status.BackColor=dark;
   counts=L("",520,18,420,48,17,Color.White,true);counts.TextAlign=ContentAlignment.MiddleRight;counts.BackColor=dark;counts.Anchor=AnchorStyles.Top|AnchorStyles.Right;
-  string[] names={"Устройства","Журнал USB","События Windows"};
+  string[] names={Lang.T("Устройства"),Lang.T("Журнал USB"),Lang.T("События Windows")};
   for(int j=0;j<3;j++){int i=j;modes[i]=B(names[i],24+170*i,109,163,delegate{mode=i;RefreshView(true);});}
-  B("Сохранить отчёт",650,109,162,delegate{Export();}).Anchor=AnchorStyles.Top|AnchorStyles.Right;
-  B("В трей",821,109,121,delegate{Hide();}).Anchor=AnchorStyles.Top|AnchorStyles.Right;
+  B(Lang.T("Сохранить отчёт"),650,109,162,delegate{Export();}).Anchor=AnchorStyles.Top|AnchorStyles.Right;
+  B(Lang.T("В трей"),821,109,121,delegate{Hide();}).Anchor=AnchorStyles.Top|AnchorStyles.Right;
   table.Bounds=new Rectangle(24,160,918,307);table.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
   table.View=View.Details;table.FullRowSelect=true;table.MultiSelect=false;table.HideSelection=false;table.BorderStyle=BorderStyle.None;table.Font=Face(15);table.HeaderStyle=ColumnHeaderStyle.Nonclickable;
   var height=new ImageList{ImageSize=new Size(1,32)};table.SmallImageList=height;
@@ -57,21 +57,21 @@ class MainWindow:Form{
   foreach(var l in new[]{caption,detail,health})l.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Bottom;
   Resize+=delegate{Columns();};
   var menu=new ContextMenuStrip();
-  menu.Items.Add("Открыть USB Detective",null,delegate{Open(0);});
-  menu.Items.Add("Журнал USB",null,delegate{Open(1);});
-  menu.Items.Add("События Windows",null,delegate{Open(2);});
-  menu.Items.Add("Сохранить отчёт…",null,delegate{Open(1);Export();});
+  menu.Items.Add(Lang.T("Открыть USB Detective"),null,delegate{Open(0);});
+  menu.Items.Add(Lang.T("Журнал USB"),null,delegate{Open(1);});
+  menu.Items.Add(Lang.T("События Windows"),null,delegate{Open(2);});
+  menu.Items.Add(Lang.T("Сохранить отчёт…"),null,delegate{Open(1);Export();});
   menu.Items.Add(new ToolStripSeparator());
-  alerts=new ToolStripMenuItem("Уведомления об обрывах"){CheckOnClick=true,Checked=!File.Exists(Path.Combine(folder,"silent"))};
+  alerts=new ToolStripMenuItem(Lang.T("Уведомления об обрывах")){CheckOnClick=true,Checked=!File.Exists(Path.Combine(folder,"silent"))};
   alerts.CheckedChanged+=delegate{try{string f=Path.Combine(folder,"silent");if(alerts.Checked)File.Delete(f);else File.WriteAllText(f,"off");}catch{saveOK=false;}};
   menu.Items.Add(alerts);
-  var auto=new ToolStripMenuItem("Запуск при входе в Windows");
+  var auto=new ToolStripMenuItem(Lang.T("Запуск при входе в Windows"));
   using(var key=Registry.CurrentUser.OpenSubKey(RunKey))auto.Checked=key!=null&&key.GetValue("SoschenUsbDetective")!=null;
   auto.Click+=delegate{try{using(var key=Registry.CurrentUser.CreateSubKey(RunKey)){
    if(auto.Checked)key.DeleteValue("SoschenUsbDetective",false);
    else key.SetValue("SoschenUsbDetective","\""+Application.ExecutablePath+"\" --tray");auto.Checked=!auto.Checked;
   }}catch(Exception ex){MessageBox.Show(ex.Message);}};
-  menu.Items.Add(auto);menu.Items.Add("Купите мне кофе · Boosty",null,delegate{try{System.Diagnostics.Process.Start("https://boosty.to/js25/donate");}catch(Exception ex){MessageBox.Show(ex.Message);}});menu.Items.Add("Выход",null,delegate{quit=true;Close();Application.ExitThread();});
+  menu.Items.Add(auto);menu.Items.Add(Lang.T("Купите мне кофе · Boosty"),null,delegate{try{System.Diagnostics.Process.Start("https://boosty.to/js25/donate");}catch(Exception ex){MessageBox.Show(ex.Message);}});menu.Items.Add(Lang.T("Выход"),null,delegate{quit=true;Close();Application.ExitThread();});
   tray=new NotifyIcon{Visible=true,Icon=ok,Text="USB Detective",ContextMenuStrip=menu};
   tray.MouseClick+=delegate(object src,MouseEventArgs e){if(e.Button==MouseButtons.Left)Open(mode);};
   tray.BalloonTipClicked+=delegate{Open(1);};
@@ -134,7 +134,7 @@ class MainWindow:Form{
     if(!Visible)mode=1;
     if(incident.Kind=="Группа")core.Add(incident);
     if(alerts.Checked&&(now-lastAlert).TotalSeconds>12){
-     tray.ShowBalloonTip(4500,"USB Detective · отключение",incident.What+"\nНажмите, чтобы открыть журнал.",ToolTipIcon.Warning);lastAlert=now;
+     tray.ShowBalloonTip(4500,Lang.T("USB Detective · отключение"),Lang.Display(incident.What)+Lang.T("\nНажмите, чтобы открыть журнал."),ToolTipIcon.Warning);lastAlert=now;
     }
    }
   }
@@ -160,12 +160,12 @@ class MainWindow:Form{
  }
  void Summary(){
   int n=core.Rows.Count(a=>a.Kind=="Обрыв"&&a.At>DateTime.Now.AddHours(-1));
-  status.Text=scanOK?"●   Наблюдение активно    /    "+DateTime.Now.ToString("HH:mm:ss"):"●   Повторное чтение списка USB";
-  counts.Text=core.Current.Count+" на USB      •      Отключений за час: "+n;
-  string hint="USB Detective  •  Устройств: "+core.Current.Count+"  •  Обрывов за час: "+n;if(tray.Text!=hint)tray.Text=hint;
+  status.Text=scanOK?Lang.T("●   Наблюдение активно    /    ")+DateTime.Now.ToString("HH:mm:ss"):Lang.T("●   Повторное чтение списка USB");
+  counts.Text=core.Current.Count+Lang.T(" на USB      •      Отключений за час: ")+n;
+  string hint=Lang.T("USB Detective  •  Устройств: ")+core.Current.Count+Lang.T("  •  Обрывов за час: ")+n;if(tray.Text!=hint)tray.Text=hint;
   var ico=n>0||!scanOK?warn:ok;if(tray.Icon!=ico)tray.Icon=ico;
-  health.Text=(!saveOK?"Не удалось сохранить журнал. ":"")+(!registered?"Резервный опрос. ":"")+(missing!=""?"Недоступно:"+missing+". ":"")+
-    (mode==2?"За 7 дней  •  До 80 записей каждого типа  •  Эти сообщения не входят в счётчик USB.":"Порт указан по схеме Windows. Отключения вручную тоже попадают в журнал. Крестик сворачивает в трей.");
+  health.Text=(!saveOK?Lang.T("Не удалось сохранить журнал. "):"")+(!registered?Lang.T("Резервный опрос. "):"")+(missing!=""?Lang.T("Недоступно:")+missing+". ":"")+
+    (mode==2?Lang.T("За 7 дней  •  До 80 записей каждого типа  •  Эти сообщения не входят в счётчик USB."):Lang.T("Порт указан по схеме Windows. Отключения вручную тоже попадают в журнал. Крестик сворачивает в трей."));
  }
  void Columns(){
   if(table.Columns.Count<4)return;
@@ -182,13 +182,13 @@ class MainWindow:Form{
   for(int i=0;i<3;i++){modes[i].BackColor=i==mode?mint:Color.White;}
   object old=reset||table.SelectedItems.Count==0?null:table.SelectedItems[0].Tag;
   table.BeginUpdate();table.Clear();
-  foreach(string t in mode==0?new[]{"Устройство","Подключение","За час","Состояние"}:new[]{"Дата и время","Тип","Что произошло",""})table.Columns.Add(t);
+  foreach(string t in mode==0?new[]{Lang.T("Устройство"),Lang.T("Подключение"),Lang.T("За час"),Lang.T("Состояние")}:new[]{Lang.T("Дата и время"),Lang.T("Тип"),Lang.T("Что произошло"),""})table.Columns.Add(t);
   Columns();
   if(mode==0){
    foreach(var d in core.Current.Values.OrderByDescending(x=>core.Count(x,DateTime.Now)).ThenBy(x=>x.Name)){
-    int n=core.Count(d,DateTime.Now);Row(d,new[]{d.Name,d.Port,n.ToString(),d.Problem!=0?"Код "+d.Problem:n>0?"Был обрыв":"На связи"},n>0||d.Problem!=0);
+    int n=core.Count(d,DateTime.Now);Row(d,new[]{d.Name,Lang.Display(d.Port),n.ToString(),d.Problem!=0?Lang.T("Код ")+d.Problem:n>0?Lang.T("Был обрыв"):Lang.T("На связи")},n>0||d.Problem!=0);
    }
-  }else foreach(var a in mode==1?core.Rows:windows)Row(a,new[]{a.At.ToString("dd.MM   HH:mm:ss"),a.Kind,a.What,""},a.Kind=="Обрыв"||a.Kind=="Ошибка"||a.Kind=="Группа");
+  }else foreach(var a in mode==1?core.Rows:windows)Row(a,new[]{a.At.ToString("dd.MM   HH:mm:ss"),Lang.Display(a.Kind),Lang.Display(a.What),""},a.Kind=="Обрыв"||a.Kind=="Ошибка"||a.Kind=="Группа");
   table.EndUpdate();
   if(table.Items.Count>0){
    var sel=table.Items.Cast<ListViewItem>().FirstOrDefault(i=>old!=null&&((i.Tag is Device&&old is Device&&((Device)i.Tag).Id==((Device)old).Id)||(i.Tag is Entry&&old is Entry&&((Entry)i.Tag).Line()==((Entry)old).Line())));
@@ -197,27 +197,27 @@ class MainWindow:Form{
   Describe();
  }
  void Describe(){
-  if(table.SelectedItems.Count==0){caption.Text=mode==2?"Журнал Windows":mode==0?"Нет USB-устройств":"Пока нет событий";
-   detail.Text=mode==2?"Здесь отображаются сообщения Bluetooth HID и USB xHCI.": "Оставьте программу в трее. Выберите строку в журнале, чтобы увидеть объяснение.";return;}
+  if(table.SelectedItems.Count==0){caption.Text=mode==2?Lang.T("Журнал Windows"):mode==0?Lang.T("Нет USB-устройств"):Lang.T("Пока нет событий");
+   detail.Text=mode==2?Lang.T("Здесь отображаются сообщения Bluetooth HID и USB xHCI."): Lang.T("Оставьте программу в трее. Выберите строку в журнале, чтобы увидеть объяснение.");return;}
   var item=table.SelectedItems[0].Tag;var d=item as Device;
   if(d!=null){
-   caption.Text=d.Label;
+   caption.Text=Lang.Display(d.Label);
    var e=core.Rows.FirstOrDefault(x=>x.Tag==Detector.Tag(d)&&x.Kind=="Обрыв");
-   detail.Text=(d.Problem!=0?"Windows сообщает код "+d.Problem+". Проверьте свойства устройства. ":e==null?"За время наблюдения в сохранённом журнале отключений на этом порту нет. ":"Последнее отключение "+e.At.ToString("dd.MM HH:mm:ss")+". "+e.Why)+"\r\n"+d.Model.Replace("&"," / ")+"     •     "+d.Service;
-  }else{var e=(Entry)item;caption.Text=e.What;detail.Text=e.Why;}
+   detail.Text=(d.Problem!=0?Lang.T("Windows сообщает код ")+d.Problem+Lang.T(". Проверьте свойства устройства. "):e==null?Lang.T("За время наблюдения в сохранённом журнале отключений на этом порту нет. "):Lang.T("Последнее отключение ")+e.At.ToString("dd.MM HH:mm:ss")+". "+Lang.Display(e.Why))+"\r\n"+d.Model.Replace("&"," / ")+"     •     "+d.Service;
+  }else{var e=(Entry)item;caption.Text=Lang.Display(e.What);detail.Text=Lang.Display(e.Why);}
  }
  void Export(){
-  using(var f=new SaveFileDialog{FileName="USB-Detective-"+DateTime.Now.ToString("yyyyMMdd-HHmm")+".txt",Filter="Текстовый отчёт|*.txt"}){
+  using(var f=new SaveFileDialog{FileName="USB-Detective-"+DateTime.Now.ToString("yyyyMMdd-HHmm")+".txt",Filter=Lang.T("Текстовый отчёт|*.txt")}){
    if(f.ShowDialog(this)!=DialogResult.OK)return;
    try{File.WriteAllText(f.FileName,Report(),Encoding.UTF8);}catch(Exception ex){MessageBox.Show(ex.Message);}
   }
  }
  public string Report(){
-  var text=new StringBuilder("USB Detective    "+DateTime.Now+"\r\n\r\nУстройства сейчас\r\n");
-  foreach(var d in core.Current.Values)text.AppendLine(d.Label+"   /   "+d.Model+"   /   за час: "+core.Count(d,DateTime.Now));
+  var text=new StringBuilder("USB Detective    "+DateTime.Now+Lang.T("\r\n\r\nУстройства сейчас\r\n"));
+  foreach(var d in core.Current.Values)text.AppendLine(Lang.Display(d.Label)+"   /   "+d.Model+Lang.T("   /   за час: ")+core.Count(d,DateTime.Now));
   foreach(var set in new[]{core.Rows,windows}){
-   text.AppendLine(set==windows?"\r\nWindows · отдельно от отключений USB":"\r\nНаблюдения USB");
-   foreach(var a in set)text.AppendLine(a.At+"  "+a.Kind+"  "+a.What+"\r\n"+a.Why);
+   text.AppendLine(set==windows?Lang.T("\r\nWindows · отдельно от отключений USB"):Lang.T("\r\nНаблюдения USB"));
+   foreach(var a in set)text.AppendLine(a.At+"  "+Lang.Display(a.Kind)+"  "+Lang.Display(a.What)+"\r\n"+Lang.Display(a.Why));
   }
   return text.ToString();
  }
@@ -228,6 +228,8 @@ class MainWindow:Form{
   base.Dispose(disposing);
  }
  [STAThread]static void Main(string[] args){
+  if(args.Contains("--en"))Lang.Russian=false;
+  if(args.Contains("--ru"))Lang.Russian=true;
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
   bool created;
   using(var m=new Mutex(true,@"Local\SoschenUsbDetective",out created))
@@ -238,7 +240,7 @@ class MainWindow:Form{
     if(!args.Contains("--tray"))form.Open(args.Contains("--logs")?2:0);
     if(args.Contains("--smoke")){
      var tick=new System.Windows.Forms.Timer{Interval=1800};
-     tick.Tick+=delegate{tick.Stop();Environment.ExitCode=form.registered&&form.scanOK?0:1;form.quit=true;form.Close();Application.ExitThread();};
+     tick.Tick+=delegate{tick.Stop();for(int i=0;i<3;i++){form.mode=i;form.RefreshView(true);}form.Report();Environment.ExitCode=form.registered&&form.scanOK?0:1;form.quit=true;form.Close();Application.ExitThread();};
      tick.Start();
     }
     Application.Run();waiter.Unregister(null);

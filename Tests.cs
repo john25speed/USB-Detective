@@ -29,7 +29,14 @@ class Test{
   Check(d.Count(a,t)==1,"do not count duplicate notification and snapshot twice");
   d.Apply(one,t.AddSeconds(3));
   Check(d.Rows[0].Why.Contains("3"),"offline interval");
+  Check(Lang.Russian==(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="ru"),"Windows UI language");
+  Lang.Russian=false;
+  Check(Lang.T("Журнал USB")=="USB log" && Lang.Display(d.Rows[0].Why)=="Device returned 3 seconds after the disconnect was detected.","English history");
+  Check(Lang.Display("Хаб 1 / порт 2")=="Hub 1 / port 2" && d.Count(a,t)==1,"port and legacy counter");
+  Lang.Russian=true;
+  Check(Lang.T("Журнал USB")=="Журнал USB" && Lang.Display(d.Rows[0].Why)==d.Rows[0].Why,"Russian history");
   Check(Usb.InterfaceId(@"\\?\usb#vid_1234&pid_5678#abc#{def}")==@"USB\VID_1234&PID_5678\ABC","interface path");
  }
 }}
+
 
